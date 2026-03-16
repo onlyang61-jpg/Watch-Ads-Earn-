@@ -1,0 +1,384 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Ads & Earn $</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#121212;
+color:white;
+}
+
+header{
+background:linear-gradient(90deg,#ffcc00,#ff9900);
+color:#000;
+padding:15px;
+text-align:center;
+font-size:24px;
+font-weight:bold;
+}
+
+.ticker{
+width:100%;
+overflow:hidden;
+background:#1c1c1c;
+border-bottom:1px solid #333;
+}
+
+.ticker-track{
+display:inline-block;
+white-space:nowrap;
+padding-left:100%;
+animation:scroll 25s linear infinite;
+}
+
+.ticker-track span{
+padding-right:60px;
+font-size:14px;
+}
+
+@keyframes scroll{
+0%{transform:translateX(0)}
+100%{transform:translateX(-100%)}
+}
+
+.container{
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:20px;
+}
+
+.card{
+background:linear-gradient(135deg,#222,#333);
+width:90%;
+max-width:420px;
+padding:20px;
+margin:12px 0;
+border-radius:12px;
+box-shadow:0 6px 12px rgba(0,0,0,0.5);
+}
+
+.card h2{
+color:#00ff88;
+margin-bottom:12px;
+}
+
+button{
+padding:14px;
+border:none;
+border-radius:8px;
+background:#00cc66;
+color:white;
+font-size:16px;
+cursor:pointer;
+width:100%;
+margin-top:10px;
+}
+
+button:hover{
+background:#00aa55;
+}
+
+input{
+padding:12px;
+margin:6px 0;
+border-radius:6px;
+border:none;
+width:95%;
+background:#1c1c1c;
+color:white;
+}
+
+#progressContainer{
+width:100%;
+background:#555;
+border-radius:8px;
+margin-top:10px;
+}
+
+#progressBar{
+width:0%;
+height:20px;
+background:#00cc66;
+border-radius:8px;
+}
+
+.history{
+margin-top:10px;
+max-height:160px;
+overflow-y:auto;
+background:#222;
+padding:10px;
+border-radius:8px;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Watch Ads & Earn $</header>
+
+<!-- Earnings ticker -->
+<div class="ticker">
+<div class="ticker-track" id="earnTicker"></div>
+</div>
+
+<!-- Withdrawal ticker -->
+<div class="ticker">
+<div class="ticker-track" id="withdrawTicker"></div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>Balance: $<span id="earnings">0.00</span></h2>
+
+<button onclick="watchAd()">Watch 3s Ad ($0.50)</button>
+
+<div id="progressContainer">
+<div id="progressBar"></div>
+</div>
+
+<button onclick="withdraw()">Withdraw</button>
+
+<div id="message"></div>
+</div>
+
+<div class="card">
+<h2>Daily Bonus</h2>
+
+<button onclick="dailyBonus()">Claim Bonus</button>
+
+<div id="bonusMessage"></div>
+</div>
+
+<div class="card">
+<h2>Referral Program</h2>
+
+<input type="text" id="referralLink" value="https://watchads-earn.com/ref=USER123" readonly>
+
+<button onclick="copyReferral()">Copy Referral</button>
+
+<div id="refMessage"></div>
+</div>
+
+<div class="card">
+<h2>Earnings History</h2>
+
+<div class="history" id="history"></div>
+</div>
+
+<div class="card">
+<h2>Withdrawal Details</h2>
+
+<input type="text" id="upi" placeholder="Enter UPI ID">
+
+<input type="text" id="holderName" placeholder="Account Holder Name">
+
+<input type="text" id="bankName" placeholder="Bank Name">
+
+<input type="text" id="accountNumber" placeholder="Account Number">
+
+<input type="text" id="ifsc" placeholder="IFSC Code">
+
+<button onclick="saveAccount()">Save Details</button>
+</div>
+
+</div>
+
+<script>
+
+let earnings=0;
+let minWithdraw=20;
+let adRunning=false;
+
+let account={};
+
+function watchAd(){
+
+if(adRunning) return;
+
+adRunning=true;
+
+document.getElementById("message").innerText="Loading Ad...";
+
+var s=document.createElement("script");
+s.src="https://pl28925718.effectivegatecpm.com/ad/52/5d/ad525dd66c858a5c3bc6c9eff5b24849.js";
+document.body.appendChild(s);
+
+let progress=0;
+let bar=document.getElementById("progressBar");
+
+let interval=setInterval(function(){
+
+progress++;
+
+bar.style.width=progress+"%";
+
+if(progress>=100){
+
+clearInterval(interval);
+
+earnings+=0.50;
+
+document.getElementById("earnings").innerText=earnings.toFixed(2);
+
+document.getElementById("message").innerText="You earned $0.50";
+
+addHistory("Ad watched +$0.50");
+
+bar.style.width="0%";
+
+adRunning=false;
+
+}
+
+},30);
+
+}
+
+function saveAccount(){
+
+account.upi=document.getElementById("upi").value;
+account.name=document.getElementById("holderName").value;
+account.bank=document.getElementById("bankName").value;
+account.acc=document.getElementById("accountNumber").value;
+account.ifsc=document.getElementById("ifsc").value;
+
+document.getElementById("message").innerText="Payment details saved";
+
+}
+
+function withdraw(){
+
+if(earnings<minWithdraw){
+
+document.getElementById("message").innerText="Minimum withdrawal $20";
+
+return;
+
+}
+
+if(!account.upi && !account.acc){
+
+document.getElementById("message").innerText="Add UPI or Bank details";
+
+return;
+
+}
+
+document.getElementById("message").innerText="Withdrawal request sent";
+
+addHistory("Withdrawal requested $"+earnings.toFixed(2));
+
+earnings=0;
+
+document.getElementById("earnings").innerText="0.00";
+
+}
+
+function addHistory(t){
+
+let h=document.getElementById("history");
+
+h.innerHTML+="<br>"+t;
+
+h.scrollTop=h.scrollHeight;
+
+}
+
+function dailyBonus(){
+
+let today=new Date().toDateString();
+
+let claimed=localStorage.getItem("bonus");
+
+if(claimed==today){
+
+document.getElementById("bonusMessage").innerText="Bonus already claimed";
+
+return;
+
+}
+
+let bonus=(Math.random()*4+1).toFixed(2);
+
+earnings+=parseFloat(bonus);
+
+document.getElementById("earnings").innerText=earnings.toFixed(2);
+
+document.getElementById("bonusMessage").innerText="Bonus $"+bonus;
+
+localStorage.setItem("bonus",today);
+
+addHistory("Daily bonus +$"+bonus);
+
+}
+
+function copyReferral(){
+
+let link=document.getElementById("referralLink");
+
+link.select();
+
+document.execCommand("copy");
+
+document.getElementById("refMessage").innerText="Copied";
+
+}
+
+const users=["John","David","Mike","Alex","Emma","Sara","Chris","Sophia"];
+
+function updateEarnTicker(){
+
+let msg="";
+
+for(let i=0;i<10;i++){
+
+let u=users[Math.floor(Math.random()*users.length)];
+
+let a=(Math.random()*5+0.5).toFixed(2);
+
+msg+=`<span>${u} earned $${a}</span>`;
+
+}
+
+document.getElementById("earnTicker").innerHTML=msg;
+
+}
+
+function updateWithdrawTicker(){
+
+let msg="";
+
+for(let i=0;i<10;i++){
+
+let u=users[Math.floor(Math.random()*users.length)];
+
+let a=(Math.random()*40+20).toFixed(2);
+
+msg+=`<span>${u} withdrew $${a}</span>`;
+
+}
+
+document.getElementById("withdrawTicker").innerHTML=msg;
+
+}
+
+updateEarnTicker();
+updateWithdrawTicker();
+
+</script>
+
+</body>
+</html>
+```
